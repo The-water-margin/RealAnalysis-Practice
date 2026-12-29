@@ -1,3 +1,4 @@
+(()=>{
 const $=s=>document.querySelector(s)
 const shapes={
  pen:'M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15l-1 5zM13 21h8',
@@ -29,11 +30,23 @@ function draw(){
  art+='<g fill="#7660d7" opacity=".88" font-style="italic" font-family="Georgia,serif"><text x="442" y="54" font-size="22">f (x)</text><text x="103" y="49" font-size="35">∫</text><text x="118" y="33" font-size="14">b</text><text x="113" y="57" font-size="14">a</text><text x="134" y="47" font-size="20">f (x) dx</text></g>'
  $('#art').innerHTML=art
 }
-draw()
-const key='real-analysis.v1',letters='ABCD',size=36
-let saved={}
-try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
-let retryId=null,historyMap=saved.answers||{},mode=0,source=saved.source??'',type=saved.type||'',index=saved.index||0,page=0,items=[],chosen='',review=[],session={},lastQuiz={}
+const letters='ABCD',size=36
+let key,bank,reading,papers,course,retryId,historyMap,mode,source,type,index,page,items,chosen,review,session,lastQuiz
+function selectCourse(n){
+ if(n===course)return
+ course=n
+ const selected=courses[n]
+ key=selected.key;bank=selected.bank;reading=selected.reading;papers=selected.papers
+ let saved={}
+ try{saved=JSON.parse(localStorage.getItem(key))||{};localStorage.setItem('practice.course',String(n))}catch{}
+ historyMap=saved.answers||{};mode=0;source=saved.source??'';type=saved.type||'';index=saved.index||0
+ items=[];review=[];session={};lastQuiz={};retryId=null;chosen=''
+ document.title=selected.name+' · 期末题库'
+ document.querySelectorAll('.subjects button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===n)))
+ if(n)$('#art').innerHTML=regressionArt()
+ else draw()
+ filter(false);window.scrollTo(0,0)
+}
 function storeState(){
  if(!mode)lastQuiz={index,source,type}
  try{localStorage.setItem(key,JSON.stringify({...lastQuiz,answers:historyMap}))}catch{}
@@ -78,12 +91,14 @@ function render(){
  if(!r){a.innerHTML='<h2>暂无错题</h2><p>答错的题会收在这里，重做答对后自动移出。</p>'+btn('back','返回练习','primary');return}
  const read=mode===1,ans=answerOf(r),multi=r.type==='多选题',correct=ans===r.answer
  let html='<div class="row"><div class="meta"><span class="tag">'+r.type+'</span>'+papers[r.p]+'</div>'+btn('random',icon('random')+'随机一题','text',items.length<2)+'</div>'
- html+='<div class="stem"><b>'+(index+1)+'.</b>'+fmt(r.q)+'</div>'
- if(read)html+='<details><summary>'+icon('down')+'参考解答</summary><p>'+fmt(r.why)+'</p></details>'
+ html+='<div class="stem"><b>'+(index+1)+'.</b>'+fmt(r.q)+'</div>'+illustration(r)
+ if(read)html+='<details><summary>'+icon('down')+'参考解答</summary><p>'+r.why.split('@').map(fmt).join('</p><p>')+'</p></details>'
  else{
- html+='<div class="options '+(multi?'multiple':'')+'">'+r.options.map((o,i)=>{
+ const imgs=course?chartImages[r.fig]:null
+ html+='<div class="options '+(imgs?'charts ':'')+(multi?'multiple':'')+'">'+r.options.map((o,i)=>{
    const k=letters[i],sel=chosen.includes(k),right=r.answer.includes(k)
-   return btn('pick','<i>'+k+'</i><span>'+fmt(o)+'</span>'+(ans&&(right||sel)?icon(right?'yes':'no'):''),'choice '+(ans?(right?'good':sel?'bad':''):sel?'selected':''),!!ans,'data-i="'+i+'" aria-pressed="'+sel+'"')
+   const content=imgs?'<img src="fig/'+imgs[i]+'" alt="图 '+k+'">':'<span>'+fmt(o)+'</span>'
+   return btn('pick','<i>'+k+'</i>'+content+(ans&&(right||sel)?icon(right?'yes':'no'):''),'choice '+(ans?(right?'good':sel?'bad':''):sel?'selected':''),!!ans,'data-i="'+i+'" aria-pressed="'+sel+'"')
  }).join('')+'</div>'
  if(ans){
  const label=s=>r.type==='判断题'?r.options[letters.indexOf(s)]:s.split('').join('、')
@@ -131,6 +146,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return
  const act=b.dataset.act,i=+b.dataset.i,r=items[index]
  switch(act){
+ case 'course':selectCourse(i);break
  case 'mode':switchMode(i);break
  case 'back':switchMode(0);break
  case 'prev':go(index-1);break
@@ -159,4 +175,7 @@ document.addEventListener('click',e=>{
  case 'reset':$('dialog').close();items.forEach(t=>delete historyMap[t.id]);go(0);break
  }
 })
-filter(false)
+let initial=0
+try{initial=Number(localStorage.getItem('practice.course')==='1')}catch{}
+selectCourse(initial)
+})()
