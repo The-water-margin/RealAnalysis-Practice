@@ -159,7 +159,7 @@ details p+p{margin-top:14px}
  nav{gap:16px}
 }
 @media(max-width:920px){
- .top{height:auto;display:grid;grid-template-columns:1fr auto;padding-top:12px;gap:6px}
+ .top{height:auto;display:grid;grid-template-columns:1fr auto auto;padding-top:12px;gap:6px}
  .subjects{margin:0}.subjects button{font-size:.9rem;padding:0 12px}
  nav{grid-column:1/-1;height:46px;justify-content:space-around}
  .brand{font-size:1.1rem}
@@ -198,14 +198,79 @@ details pre{margin:12px 0;padding:14px;background:#242444;color:#f3f1ff;font:500
  details pre{font-size:.83rem;padding:10px}
  .filters label:last-child select{width:100%;padding-right:22px}
 }
-@media(max-width:430px){
+@media(max-width:475px){
  .brand{font-size:0;gap:0}
  .subjects{justify-content:space-between;width:100%}
- .top{grid-template-columns:auto 1fr;gap:8px 14px}
+ .top{grid-template-columns:auto 1fr auto;gap:8px 10px}
  .subjects button{flex:auto;padding:0 4px}
 }
 @media(max-width:370px){
  nav{gap:4px}
  nav button{font-size:.83rem;gap:3px}
- .top{column-gap:8px}
+ .top{column-gap:6px}
+}
+
+#theme{margin-left:24px;width:40px;min-height:40px;padding:0;flex:none;color:var(--purple);border-radius:50%}
+#theme svg{width:21px;height:21px}
+@media(max-width:1050px){
+ #theme{margin-left:14px}
+ nav{gap:16px}
+ .subjects{margin-left:14px}
+ .subjects button{padding-inline:12px}
+}
+@media(max-width:920px){
+ #theme{grid-row:1;grid-column:3;margin:0 0 0 8px}
+ .subjects{margin:0}
+}
+@media(max-width:540px){
+ #theme{margin:0;width:36px;min-height:36px}
+ .subjects button{padding-inline:6px}
+}
+@media(max-width:370px){
+ .subjects button{padding-inline:3px}
+}
+
+/* Night palette. Use light ink for text, with darker fills for solid controls. */
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --ink:#e1e3ee;--muted:#a9b0c7;--purple:#bcadff;--lilac:#373153;
+ --line:#373c4e;--green:#7bdcbc;--red:#ff99a4;--panel:#1c202d;
+ --raised:#282d3e;--subtle:#232838;--solid:#7056d1;
+ background:#131620
+}
+[data-theme=dark] :is(header,article,aside,dialog,button,select){background:var(--panel)}
+[data-theme=dark] :is(nav button,.text,.subjects button){background:transparent}
+[data-theme=dark] :is(button:disabled:not(.choice,.primary)){color:#82899f}
+[data-theme=dark] :is(.subjects,.note,details,.track,tr:nth-child(odd) td){background:var(--subtle)}
+[data-theme=dark] :is(.subjects button,.grid button,.pager button){color:var(--muted)}
+[data-theme=dark] :is(.subjects button[aria-pressed=true],.topicList .current,.topicList .current span,th,nav b){background:var(--lilac);color:var(--purple)}
+[data-theme=dark] .hero{background:linear-gradient(106deg,#27283f,#2c2947 52%,#333056)}
+[data-theme=dark] #art{filter:brightness(1.25) saturate(.86)}
+[data-theme=dark] #art rect[fill="#faf9ff"]{fill:#292844}
+[data-theme=dark] #art g[font-family="monospace"]{fill:#bcb4ef}
+[data-theme=dark] #art path[fill="#8165e2"]{fill:#5f46b5}
+[data-theme=dark] :is(.topic,.point,label svg){color:var(--purple)}
+[data-theme=dark] :is(label,.datasheet){color:var(--ink)}
+[data-theme=dark] :is(select,.choice,.actions){border-color:var(--line)}
+[data-theme=dark] :is(.choice i,.pager button,.grid button){background:var(--raised);color:#c2c7db}
+[data-theme=dark] .choice.selected{background:var(--lilac);color:#e0d9ff;border-color:#a48bff;box-shadow:none}
+[data-theme=dark] :is(.primary,.choice.selected i,.grid .current:not(.good,.bad)){background:var(--solid);border-color:var(--solid);color:white}
+[data-theme=dark] :is(.grid,.options) .good{background:#173b36;color:var(--green);border-color:#327963}
+[data-theme=dark] :is(.grid,.options) .bad{background:#462730;color:var(--red);border-color:#914550}
+[data-theme=dark] .choice.good i{background:#21654f;color:#d1f8e8}
+[data-theme=dark] .choice.bad i{background:#92394b;color:#ffe3e6}
+[data-theme=dark] .note h2 svg{color:inherit}
+[data-theme=dark] .legend span:last-child i{background:#82899f}
+[data-theme=dark] dialog::backdrop{background:#060814a8}
+[data-theme=dark] :is(.er,details pre){background:#171b27;color:#d9dcf2}
+[data-theme=dark] .er svg text{fill:#e2defd}
+[data-theme=dark] .er svg ellipse{fill:#252b3d}
+[data-theme=dark] .er svg :is(rect,path[fill],g[fill="#f3efff"] path){fill:#403565;stroke:#a794ec}
+[data-theme=dark] :is(.plot,.charts) img{background:white;mix-blend-mode:normal;filter:invert(1) hue-rotate(180deg) brightness(.83);border-radius:6px}
+[data-theme=dark] a{color:var(--purple)}
+@media(hover:hover){
+ [data-theme=dark] button:not(:disabled,.primary,.active,.good,.bad,.current):hover,
+ [data-theme=dark] select:hover{background:var(--lilac);color:var(--purple);border-color:#9484dc}
+ [data-theme=dark] :is(nav button,.text):not(:disabled):hover{background:transparent}
+ [data-theme=dark] .primary:hover{background:#795fe0}
 }

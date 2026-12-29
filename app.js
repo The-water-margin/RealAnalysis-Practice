@@ -1,6 +1,8 @@
 (()=>{
 const $=s=>document.querySelector(s)
 const shapes={
+ moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
  pen:'M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15l-1 5zM13 21h8',
  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
  missed:'M6 3h12a2 2 0 0 1 2 2v16l-8-5-8 5V5a2 2 0 0 1 2-2zM12 7v3m0 3h.01',
@@ -13,6 +15,25 @@ const shapes={
  yes:'M4 12l5 5L20 6',no:'M6 6l12 12M6 18 18 6'
 }
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+shapes[k]+'"/></svg>'
+const themeButton=$('#theme')
+function renderTheme(){
+ applyTheme()
+ const dark=document.documentElement.dataset.theme==='dark'
+ const label=dark?'切换到日间模式':'切换到夜间模式'
+ themeButton.title=label
+ themeButton.setAttribute('aria-label',label)
+ themeButton.innerHTML=icon(dark?'sun':'moon')
+}
+themeButton.addEventListener('click',()=>{
+ manualTheme=document.documentElement.dataset.theme==='dark'?'light':'dark'
+ try{localStorage.setItem('practice.theme',manualTheme)}catch{}
+ renderTheme()
+})
+themePreference.addEventListener?.('change',renderTheme)
+window.addEventListener('storage',e=>{
+ if(e.key==='practice.theme'||e.key===null){manualTheme=e.newValue;renderTheme()}
+})
+renderTheme()
 function draw(){
  let art='<defs><linearGradient id="violet" x1="0" y1="0" x2="0.9" y2="0.4"><stop stop-color="#b3aaff"/><stop offset=".5" stop-color="#6852ee"/><stop offset="1" stop-color="#9780fc"/></linearGradient><linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".25" stop-color="white"/><stop offset=".9" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity=".3"/></linearGradient><mask id="edge"><rect width="100%" height="100%" fill="url(#fade)"/></mask></defs>'
  art+='<g fill="none" stroke="#8672e4" opacity=".6"><path d="M72 121H535M318 145V10m-4 6 4-6 4 6M528 118l7 3-7 3"/><path stroke-dasharray="3 4" d="M152 121V78H318M408 121V25H318M520 121V70"/></g>'
