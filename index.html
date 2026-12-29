@@ -9,8 +9,9 @@ const themePreference = matchMedia('(prefers-color-scheme: dark)')
 let manualTheme
 try { manualTheme = localStorage.getItem('practice.theme') } catch {}
 function applyTheme(){
+  const defaultDark = location.hostname.endsWith('.github.io') || themePreference.matches
   document.documentElement.dataset.theme = ['dark','light'].includes(manualTheme)
-    ? manualTheme : themePreference.matches ? 'dark' : 'light'
+    ? manualTheme : defaultDark ? 'dark' : 'light'
 }
 applyTheme()
 </script>
