@@ -12,6 +12,29 @@
 <script defer src="regression.js?v=2"></script>
 <script defer src="subjects.js?v=2"></script>
 <script defer src="app.js?v=2"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const flag='practice.startup-retry'
+  const message=document.getElementById('startup')
+  let retry=false
+  try{
+    if(!message){sessionStorage.removeItem(flag);return}
+    const last=Number(sessionStorage.getItem(flag)||0)
+    if(Date.now()-last>60000){
+      sessionStorage.setItem(flag,String(Date.now()))
+      retry=true
+    }
+  }catch{}
+  if(!message)return
+  if(retry){
+    message.textContent='题库未加载完成，正在重试…'
+    setTimeout(()=>location.reload(),700)
+  }else{
+    message.textContent='题库暂时无法加载，请检查网络后重试。'
+    document.getElementById('reload').hidden=false
+  }
+})
+</script>
 </head>
 <body>
 <header><div class="wrap top"><div class="brand"><img src="logo.svg" width="38" height="38" alt="">期末题库</div><div class="subjects" role="group" aria-label="选择科目"><button data-act="course" data-i="0">实变函数</button><button data-act="course" data-i="1">回归分析</button></div><nav aria-label="学习模式"></nav></div></header>
@@ -22,7 +45,7 @@
 <div class="filters"></div>
 </section>
 <div class="layout">
-<article aria-live="polite"></article>
+<article aria-live="polite"><p id="startup">正在加载题库…</p><a href="./" hidden id="reload">重新加载</a></article>
 <aside></aside>
 </div>
 </main>
