@@ -1,6 +1,7 @@
 const courses=[
  {name:'实变函数',key:'real-analysis.v1',bank,reading,papers},
- {name:'回归分析',key:'regression.v1',...regression}
+ {name:'回归分析',key:'regression.v1',...regression},
+ {name:'数据库',key:'database.v1',...database}
 ]
 const chartImages={ridge:['3.png','4.png','5.png','6.png'],errors:['0.png','alternate.svg','1.png','2.png']}
 function illustration(r){

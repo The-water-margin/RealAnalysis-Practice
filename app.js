@@ -43,7 +43,7 @@ function selectCourse(n){
  items=[];review=[];session={};lastQuiz={};retryId=null;chosen=''
  document.title=selected.name+' · 期末题库'
  document.querySelectorAll('.subjects button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===n)))
- if(n)$('#art').innerHTML=regressionArt()
+ if(n)$('#art').innerHTML=n===2?databaseArt():regressionArt()
  else draw()
  filter(false);window.scrollTo(0,0)
 }
@@ -65,7 +65,7 @@ function filter(reset=true){
  const types=[...new Set(subset.map(r=>r.type))]
  if(!types.includes(type))type=''
  items=subset.filter(r=>!type||r.type===type)
- $('.filters').innerHTML=dropdown('source',[['','全部试卷'],...papers.map((t,i)=>[i,t]).filter(([i])=>all.some(r=>r.p===i))],source,'选择试卷','paper')+
+ $('.filters').innerHTML=dropdown('source',[['',course===2?'全部考点':'全部试卷'],...papers.map((t,i)=>[i,t]).filter(([i])=>all.some(r=>r.p===i))],source,course===2?'选择考点':'选择试卷','paper')+
  dropdown('type',[['','全部题型'],...types.map(t=>[t,t])],type,'选择题型','filter')
  $('.filters').hidden=!all.length
  go(reset?0:index,false)
@@ -83,16 +83,26 @@ function switchMode(m){
  source=mode?'':lastQuiz.source;type=mode?'':lastQuiz.type;index=mode?0:lastQuiz.index
  filter(false);window.scrollTo(0,0)
 }
+function solution(r){
+ return r.why.split('@').map(part=>{
+  if(r.ref&&part.startsWith('#'))return '<pre><code>'+fmt(part.slice(1))+'</code></pre>'
+  if(r.ref&&part.startsWith('!'))return erDiagram(part.slice(1))
+  return '<p>'+fmt(part)+'</p>'
+ }).join('')
+}
 function render(){
- $('nav').innerHTML=['刷题练习','主观题','错题本'].map((t,i)=>btn('mode',icon(['pen','book','missed'][i])+t+(i===2&&missed().length?'<b>'+missed().length+'</b>':''),i===mode?'active':'',false,'data-i="'+i+'" '+(i===mode?'aria-current="page"':''))).join('')
- $('h1').textContent=['客观题练习','主观题阅读','错题本'][mode]
+ $('nav').innerHTML=['刷题练习',course===2?'考点问答':'主观题','错题本'].map((t,i)=>btn('mode',icon(['pen','book','missed'][i])+t+(i===2&&missed().length?'<b>'+missed().length+'</b>':''),i===mode?'active':'',false,'data-i="'+i+'" '+(i===mode?'aria-current="page"':''))).join('')
+ $('h1').textContent=['客观题练习',course===2?'考点问答':'主观题阅读','错题本'][mode]
  const r=items[index],a=$('article')
  $('aside').hidden=!r;a.classList.toggle('empty',!r)
  if(!r){a.innerHTML='<h2>暂无错题</h2><p>答错的题会收在这里，重做答对后自动移出。</p>'+btn('back','返回练习','primary');return}
  const read=mode===1,ans=answerOf(r),multi=r.type==='多选题',correct=ans===r.answer
  let html='<div class="row"><div class="meta"><span class="tag">'+r.type+'</span>'+papers[r.p]+'</div>'+btn('random',icon('random')+'随机一题','text',items.length<2)+'</div>'
  html+='<div class="stem"><b>'+(index+1)+'.</b>'+fmt(r.q)+'</div>'+illustration(r)
- if(read)html+='<details><summary>'+icon('down')+'参考解答</summary><p>'+r.why.split('@').map(fmt).join('</p><p>')+'</p></details>'
+ if(read){
+  if(r.ref)html+='<div class="topic">'+fmt(r.topic)+'<small>《数据库系统概论》第 6 版 · '+r.ref+'</small></div>'
+  html+='<details><summary>'+icon('down')+'参考解答</summary>'+solution(r)+'</details>'
+ }
  else{
  const imgs=course?chartImages[r.fig]:null
  html+='<div class="options '+(imgs?'charts ':'')+(multi?'multiple':'')+'">'+r.options.map((o,i)=>{
@@ -102,7 +112,7 @@ function render(){
  }).join('')+'</div>'
  if(ans){
  const label=s=>r.type==='判断题'?r.options[letters.indexOf(s)]:s.split('').join('、')
- html+='<div class="note"><h2 class="'+(correct?'':'no')+'">'+icon(correct?'yes':'no')+(correct?'回答正确':'回答错误')+'<strong>正确答案为 '+label(r.answer)+'</strong></h2><p><b>解析　</b>'+fmt(r.why)+'</p></div>'
+ html+='<div class="note"><h2 class="'+(correct?'':'no')+'">'+icon(correct?'yes':'no')+(correct?'回答正确':'回答错误')+'<strong>正确答案为 '+label(r.answer)+'</strong></h2>'+(r.topic?'<p class="point">知识点 · '+fmt(r.topic)+'</p>':'')+'<p><b>解析　</b>'+fmt(r.why)+'</p></div>'
  }
  }
  const next=items.findIndex(t=>!answerOf(t))
@@ -126,6 +136,10 @@ function renderGrid(){
  const total=items.length,num=read?index+1:count,pages=Math.ceil(total/size)
  let html='<div class="row"><h2>'+icon('grid')+(read?'题目目录':'答题卡')+'</h2><div class="numbers">'+(read?'当前':'已答')+' <b>'+num+'</b> / '+total+'</div></div><div class="track"><div style="width:'+num*100/total+'%"></div></div>'
  if(!read)html+='<div class="legend"><span><i></i>正确 '+good+'</span><span><i></i>错误 '+(count-good)+'</span><span><i></i>未答 '+(total-count)+'</span></div>'
+ if(course===2&&read){
+  $('aside').innerHTML=html+'<div class="topicList">'+items.map((r,n)=>btn('jump','<span>'+(n+1)+'</span>'+fmt(r.topic),n===index?'current':'',false,'data-i="'+n+'" '+(n===index?'aria-current="step"':''))).join('')+'</div>'
+  return
+ }
  html+='<div class="grid">'
  for(let n=page*size;n<Math.min((page+1)*size,total);n++){
  const r=items[n],ans=answerOf(r),state=read||!ans?'':ans===r.answer?'good':'bad'
@@ -176,6 +190,6 @@ document.addEventListener('click',e=>{
  }
 })
 let initial=0
-try{initial=Number(localStorage.getItem('practice.course')==='1')}catch{}
+try{initial=Math.max(0,courses.findIndex((_,i)=>String(i)===localStorage.getItem('practice.course')))}catch{}
 selectCourse(initial)
 })()

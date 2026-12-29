@@ -80,7 +80,7 @@ h2 svg{color:var(--purple);height:21px;width:21px}
 .note p,details p{margin-top:10px}
 summary{cursor:pointer;list-style:none;color:var(--purple);gap:8px;font-weight:600}
 summary::-webkit-details-marker{display:none}
-details[open] svg{transform:rotate(180deg)}
+details[open] summary svg{transform:rotate(180deg)}
 .empty{text-align:center;padding:80px 10px;grid-column:1/-1}
 .empty h2{justify-content:center;margin-bottom:12px}
 .empty p{color:var(--muted);margin-bottom:22px}
@@ -158,7 +158,7 @@ details p+p{margin-top:14px}
  .subjects{margin-left:18px}.subjects button{padding:0 12px}
  nav{gap:16px}
 }
-@media(max-width:780px){
+@media(max-width:920px){
  .top{height:auto;display:grid;grid-template-columns:1fr auto;padding-top:12px;gap:6px}
  .subjects{margin:0}.subjects button{font-size:.9rem;padding:0 12px}
  nav{grid-column:1/-1;height:46px;justify-content:space-around}
@@ -181,4 +181,31 @@ details p+p{margin-top:14px}
  .row .text{font-size:.8rem;gap:2px}
  .filters{gap:5px}.filters select{padding-left:9px;padding-right:22px;min-width:96px}
  .filters label svg:first-child{display:none}
+}
+.topic,.point{color:#5e42bf;font-weight:600}
+.topic{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.topic small,.er figcaption{font-size:.83rem;font-weight:400;color:var(--muted)}
+.topicList{display:grid;gap:3px;margin-top:16px}
+.topicList button{padding:8px;text-align:left;font-size:.92rem;border-color:transparent}
+.topicList span{display:inline-block;width:2em;font:500 .87rem system-ui;color:var(--muted)}
+.topicList .current,.topicList .current span{background:#f1efff;color:#563dc7;font-weight:650}
+details pre{margin:12px 0;padding:14px;background:#242444;color:#f3f1ff;font:500 .92rem/1.75 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px}
+.er{margin:14px 0;padding:10px;border-radius:10px;background:white}
+.er svg{width:100%;height:auto}
+@media(max-width:540px){
+ .er{margin-inline:-12px;padding:6px 2px}
+ .er figcaption{padding:0 6px}
+ details pre{font-size:.83rem;padding:10px}
+ .filters label:last-child select{width:100%;padding-right:22px}
+}
+@media(max-width:430px){
+ .brand{font-size:0;gap:0}
+ .subjects{justify-content:space-between;width:100%}
+ .top{grid-template-columns:auto 1fr;gap:8px 14px}
+ .subjects button{flex:auto;padding:0 4px}
+}
+@media(max-width:370px){
+ nav{gap:4px}
+ nav button{font-size:.83rem;gap:3px}
+ .top{column-gap:8px}
 }
