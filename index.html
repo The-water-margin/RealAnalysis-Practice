@@ -48,9 +48,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 })
 </script>
-</head>
+<style>
+.subjects a.dedup{display:flex;align-items:center;justify-content:center;color:var(--purple);font-weight:600;padding:0 12px;text-decoration:none;border-radius:10px;white-space:nowrap}
+.subjects a.dedup:hover{background:var(--light)}
+@media(max-width:960px){.subjects a.dedup,.subjects button{font-size:14px;padding-inline:5px}}
+@media(max-width:540px){.subjects{display:grid;grid-template-columns:1fr 1fr}.subjects a.dedup,.subjects button{min-height:36px}}
+</style></head>
 <body>
-<header><div class="wrap top"><div class="brand"><img src="logo.svg" width="38" height="38" alt="">期末题库</div><div class="subjects" role="group" aria-label="选择科目"><button data-act="course" data-i="0">实变函数</button><button data-act="course" data-i="1">回归分析</button><button data-act="course" data-i="2">数据库</button></div><nav aria-label="学习模式"></nav>
+<header><div class="wrap top"><div class="brand"><img src="logo.svg" width="38" height="38" alt="">期末题库</div><div class="subjects" role="group" aria-label="选择科目"><button data-act="course" data-i="0">实变函数</button><a class="dedup" href="dedup.html">实变去重</a><button data-act="course" data-i="1">回归分析</button><button data-act="course" data-i="2">数据库</button></div><nav aria-label="学习模式"></nav>
 <button type="button" id="theme" aria-label="夜间模式" title="夜间模式"></button>
 </div></header>
 <main class="wrap">
