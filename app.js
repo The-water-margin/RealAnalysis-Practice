@@ -67,10 +67,10 @@ function selectCourse(n){
  document.querySelectorAll('.subjects button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===n)))
  if(n)$('#art').innerHTML=n===2?databaseArt():regressionArt()
  else draw()
- filter(false);window.scrollTo(0,0)
+ filter(false,n===0?realExam.resumeId(saved):null);window.scrollTo(0,0)
 }
 function storeState(){
- if(!mode)lastQuiz={index,source,type}
+ if(!mode)lastQuiz={index,source,type,...(course===0?{questionId:items[index]?.id}:{})}
  try{localStorage.setItem(key,JSON.stringify({...lastQuiz,answers:historyMap,...(course===0?{fillEntries}:{})}))}catch{}
 }
 const missed=()=>bank.filter(r=>historyMap[r.id]&&historyMap[r.id]!==r.answer)
@@ -79,18 +79,29 @@ const fmt=s=>s.split('$').map((x,i)=>i%2?'<span class="math">'+katex.renderToStr
 const btn=(act,label,cls='',disabled=false,extra='')=>'<button data-act="'+act+'" class="'+cls+'" '+(disabled?'disabled ':'')+extra+'>'+label+'</button>'
 const answerOf=r=>r.id===retryId?null:mode===2?session[r.id]:historyMap[r.id]
 function dropdown(key,values,selected,title,symbol){
- return '<label>'+icon(symbol)+'<select aria-label="'+title+'" id="'+key+'">'+values.map(([v,t])=>'<option value="'+v+'" '+(String(v)===selected?'selected':'')+'>'+t+'</option>').join('')+'</select>'+icon('down')+'</label>'
+ const option=([v,t])=>'<option value="'+v+'" '+(String(v)===String(selected)?'selected':'')+'>'+t+'</option>'
+ const options=values.map(entry=>Array.isArray(entry)?option(entry):
+  '<optgroup label="'+entry.label+'">'+entry.rows.map(option).join('')+'</optgroup>').join('')
+ return '<label>'+icon(symbol)+'<select aria-label="'+title+'" id="'+key+'">'+options+'</select>'+icon('down')+'</label>'
 }
-function filter(reset=true){
+function filter(reset=true,resumeId=null){
  const all=[bank,reading,review][mode]
- if(!all.some(r=>r.p==source&&source!==''))source=''
- const subset=all.filter(r=>source===''||r.p==source)
+ const inSource=r=>String(r.p)===String(source)||(r.chapter&&source==='ch'+r.chapter)
+ if(!all.some(inSource))source=''
+ const subset=all.filter(r=>source===''||inSource(r))
  const types=[...new Set(subset.map(r=>r.type))]
  if(!types.includes(type))type=''
  items=subset.filter(r=>!type||r.type===type)
- $('.filters').innerHTML=dropdown('source',[['',course===2?'全部考点':'全部试卷'],...papers.map((t,i)=>[i,t]).filter(([i])=>all.some(r=>r.p===i))],source,course===2?'选择考点':'选择试卷','paper')+
+ const available=papers.map((t,i)=>[i,t]).filter(([i])=>all.some(r=>r.p===i))
+ const sources=course===0?[
+  ['','全部考题'],
+  {label:'按章节',rows:realExam.chapters.map((t,i)=>['ch'+(i+1),t]).filter((_,i)=>all.some(r=>r.chapter===i+1))},
+  {label:'按试卷',rows:available}
+ ]:[['',course===2?'全部考点':'全部试卷'],...available]
+ $('.filters').innerHTML=dropdown('source',sources,source,['选择章节或试卷','选择试卷','选择考点'][course],'paper')+
  dropdown('type',[['','全部题型'],...types.map(t=>[t,t])],type,'选择题型','filter')
  $('.filters').hidden=!all.length
+ if(resumeId)index=Math.max(0,items.findIndex(r=>r.id===resumeId))
  go(reset?0:index,false)
 }
 function go(n,scroll=true,retry=false){activeBlank=0;retryId=retry?items[n].id:null
@@ -140,7 +151,7 @@ function fillPanel(r,ans,correct){
    btn('reveal','不会，查看答案并记错','text')+'</div>'
  }
  const answer=r.blanks.map((answers,i)=>(r.blanks.length>1?'第 '+(i+1)+' 空　':'')+fmt(answers[0])).join('<br>')
- return '<div class="note"><h2 class="'+(correct?'':'no')+'">'+icon(correct?'yes':'no')+(correct?'回答正确':'请核对答案')+'</h2><p><b>参考答案　</b>'+answer+'</p><p><b>解析　</b>'+fmt(r.why)+'</p>'+
+ return '<div class="note"><h2 class="'+(correct?'':'no')+'">'+icon(correct?'yes':'no')+(correct?'回答正确':'请核对答案')+'</h2><p class="point">'+fmt(r.topic)+'</p><p><b>参考答案　</b>'+answer+'</p><p><b>解析　</b>'+fmt(r.why)+'</p>'+
   (!correct&&fillEntries[r.id]?.every(s=>s.trim())?btn('equivalent','我的答案等价，计为正确','text equivalent'):'')+'</div>'
 }
 function updateFill(){
@@ -183,7 +194,7 @@ function solution(r){
 }
 function render(){
  $('nav').innerHTML=['刷题练习',course===2?'考点问答':'主观题','错题本'].map((t,i)=>btn('mode',icon(['pen','book','missed'][i])+t+(i===2&&missed().length?'<b>'+missed().length+'</b>':''),i===mode?'active':'',false,'data-i="'+i+'" '+(i===mode?'aria-current="page"':''))).join('')
- $('h1').textContent=['客观题练习',course===2?'考点问答':'主观题阅读','错题本'][mode]
+ $('h1').textContent=course===0?['考纲练习','考纲主观题','错题本'][mode]:['客观题练习',course===2?'考点问答':'主观题阅读','错题本'][mode]
  const r=items[index],a=$('article')
  $('aside').hidden=!r;a.classList.toggle('empty',!r)
  if(!r){a.innerHTML='<h2>暂无错题</h2><p>答错的题会收在这里，重做答对后自动移出。</p>'+btn('back','返回练习','primary');return}
@@ -191,6 +202,7 @@ function render(){
  let html='<div class="row"><div class="meta"><span class="tag">'+r.type+'</span>'+papers[r.p]+(r.blanks?' · '+r.no:'')+'</div>'+btn('random',icon('random')+'随机一题','text',items.length<2)+'</div>'
  html+='<div class="stem"><b>'+(index+1)+'.</b>'+(r.blanks?fillStem(r,ans):fmt(r.q))+'</div>'+illustration(r)
  if(read){
+  if(r.chapter)html+='<div class="topic">'+fmt(r.topic)+'</div>'
   if(r.ref)html+='<div class="topic">'+fmt(r.topic)+'<small>《数据库系统概论》第 6 版 · '+r.ref+'</small></div>'
   html+='<details><summary>'+icon('down')+'参考解答</summary>'+solution(r)+'</details>'
  }

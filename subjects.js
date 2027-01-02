@@ -1,5 +1,58 @@
+// Only explicitly mapped questions enter practice, reading, random picks or reviews.
+// Each topic lists ordinary quiz IDs, fill IDs (without "fill-"), then reading IDs.
+// Reading and quiz IDs are separate namespaces. The archive in bank.js stays intact.
+const realExam=(()=>{
+ const chapters=['第一章 集合与点集','第二章 测度','第三章 可测函数','第四章 积分']
+ const topics=[
+  [1,'集合的关系和运算','0-1 1-1 2-1 3-12 4-2 5-1','0-1 1-1 2-1 3-1 3-2 4-1','0-6 1-6 2-6 3-11 3-12 6-1 7-1'],
+  [1,'上限集和下限集','','6-1','10-1'],
+  [1,'集合与基数','0-12 1-12 2-3 2-12 3-11 3-18 3-23 3-24 4-9 5-5','0-4 1-4 2-4 3-7 3-8 4-4 6-2 7-1','6-2'],
+  [1,'闭集和开集','0-2 0-11 1-2 1-4 1-11 3-14 3-21 3-22 4-3 4-8 6-3 6-4 7-1','0-2 1-2 3-3 3-4 4-2 6-4 7-2 7-3','0-1 1-1 3-1 3-2'],
+  [1,'内点、聚点、孤立点与边界点','0-6 1-6 2-2 2-7 3-1 3-2 4-4 6-2 8-4','2-7 6-3 6-8','10-2'],
+  [1,'距离函数的应用','','','7-2'],
+  [1,'三分 Cantor 集','0-3 2-6','3-14',''],
+  [2,'集合的外测度','0-7 3-4 3-13','0-7',''],
+  [2,'外测度的性质','1-7 3-3 4-5 5-2 6-5','1-7 3-13 8-2','4-6'],
+  [2,'可测集的定义和判断','','8-3','1-7 3-14 6-3 10-3'],
+  [2,'可测集和测度的性质','1-3 2-13 6-1 8-1 8-3','0-5 1-5 2-5 3-9 3-10 4-5 4-7 6-6 8-1 8-4','0-7 2-1 2-7 3-13 8-1 8-2 8-3'],
+  [2,'可测集与 Borel 集','0-13 1-13 3-25 3-26 4-10 5-4 8-2','','2-2'],
+  [2,'Steinhaus 定理','','','9-3'],
+  [3,'可测函数的定义和判断','0-14 1-14 2-4 2-14 3-27 3-28 4-11 5-3 9-1','0-6 1-6 2-6 3-11 3-12 4-6 9-2','1-8 3-16 9-1'],
+  [3,'特征函数与简单函数','0-4 0-8 2-8 3-6 3-15 3-16 4-1','','2-8'],
+  [3,'简单函数逼近定理','','','0-2 3-3'],
+  [3,'可测函数列的收敛及相互关系','1-8 3-5 4-6 9-2','0-8 1-8 2-8 3-15 3-16 4-8 6-7 6-9 6-10 9-1','4-1 9-2 10-5 10-9'],
+  [3,'可测函数与连续函数','','9-3','0-8 1-2 2-3 3-4 3-15 4-2 4-7 5-1 5-2 10-6'],
+  [4,'Lebesgue 积分的定义和性质','0-5 0-9 0-15 1-5 1-9 1-15 2-5 2-9 2-15 3-7 3-8 3-17 3-29 3-30 4-7','0-9 1-9 2-9 3-18','0-4 0-9 1-4 1-9 2-4 3-7 3-8 3-17 3-18 4-4 6-4 6-5'],
+  [4,'三大收敛定理','','5-3','0-5 0-10 1-5 1-10 1-11 2-5 3-9 3-10 3-19 4-5 5-3 6-6 10-7 10-8 10-10'],
+  [4,'可积函数与连续函数、L¹ 收敛','','','2-9 2-10 3-20 4-8 4-9'],
+  [4,'Lebesgue 积分与 Riemann 积分','','3-17',''],
+  [4,'Tonelli 与 Fubini 定理的应用','','',''],
+ ]
+ const quizTopics=new Map(),readTopics=new Map()
+ for(const [chapter,name,quiz,fill,read] of topics){
+  const info={chapter,topic:chapters[chapter-1].split(' ')[0]+' · '+name}
+  for(const [ids,prefix,map] of [[quiz,'',quizTopics],[fill,'fill-',quizTopics],[read,'',readTopics]]){
+   if(!ids)continue
+   for(const id of ids.split(' ')){
+    if(map.has(prefix+id))throw Error('Duplicate exam ID '+prefix+id)
+    map.set(prefix+id,info)
+   }
+  }
+ }
+ const select=(rows,map)=>rows.filter(r=>map.has(r.id)).map(r=>({...r,...map.get(r.id)}))
+ // Older versions stored the position within the selected paper and question type.
+ function resumeId(saved){
+  if(saved.questionId)return saved.questionId
+  const rows=bank.filter(r=>(saved.source==null||saved.source===''||r.p==saved.source)&&(!saved.type||r.type===saved.type))
+  const pos=saved.index||0
+  return (rows.slice(pos).find(r=>quizTopics.has(r.id))||rows.slice(0,pos).reverse().find(r=>quizTopics.has(r.id)))?.id
+ }
+ return {chapters,resumeId,bank:select(bank,quizTopics),reading:select(reading,readTopics)}
+})()
+
+
 const courses=[
- {name:'实变函数',key:'real-analysis.v1',bank,reading,papers},
+ {name:'实变函数',key:'real-analysis.v1',bank:realExam.bank,reading:realExam.reading,papers},
  {name:'回归分析',key:'regression.v1',...regression},
  {name:'数据库',key:'database.v1',...database}
 ]
