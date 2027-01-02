@@ -60,6 +60,7 @@ function selectCourse(n){
  key=selected.key;bank=selected.bank;reading=selected.reading;papers=selected.papers
  let saved={}
  try{saved=JSON.parse(localStorage.getItem(key))||{};localStorage.setItem('practice.course',String(n))}catch{}
+ fillEntries=saved.fillEntries||{}
  historyMap=saved.answers||{};mode=0;source=saved.source??'';type=saved.type||'';index=saved.index||0
  items=[];review=[];session={};lastQuiz={};retryId=null;chosen=''
  document.title=selected.name+' · 期末题库'
@@ -70,10 +71,11 @@ function selectCourse(n){
 }
 function storeState(){
  if(!mode)lastQuiz={index,source,type}
- try{localStorage.setItem(key,JSON.stringify({...lastQuiz,answers:historyMap}))}catch{}
+ try{localStorage.setItem(key,JSON.stringify({...lastQuiz,answers:historyMap,...(course===0?{fillEntries}:{})}))}catch{}
 }
 const missed=()=>bank.filter(r=>historyMap[r.id]&&historyMap[r.id]!==r.answer)
-const fmt=s=>s.split('$').map((x,i)=>i%2?'<span class="math">'+katex.renderToString(x)+'</span>':x.replaceAll('&','&amp;').replaceAll('<','&lt;')).join('')
+const escapeText=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;')
+const fmt=s=>s.split('$').map((x,i)=>i%2?'<span class="math">'+katex.renderToString(x)+'</span>':escapeText(x)).join('')
 const btn=(act,label,cls='',disabled=false,extra='')=>'<button data-act="'+act+'" class="'+cls+'" '+(disabled?'disabled ':'')+extra+'>'+label+'</button>'
 const answerOf=r=>r.id===retryId?null:mode===2?session[r.id]:historyMap[r.id]
 function dropdown(key,values,selected,title,symbol){
@@ -91,7 +93,7 @@ function filter(reset=true){
  $('.filters').hidden=!all.length
  go(reset?0:index,false)
 }
-function go(n,scroll=true,retry=false){retryId=retry?items[n].id:null
+function go(n,scroll=true,retry=false){activeBlank=0;retryId=retry?items[n].id:null
  index=items[n]?n:0;page=Math.floor(index/size)
  chosen=items.length?answerOf(items[index])||'':''
  render();storeState()
@@ -104,6 +106,74 @@ function switchMode(m){
  source=mode?'':lastQuiz.source;type=mode?'':lastQuiz.type;index=mode?0:lastQuiz.index
  filter(false);window.scrollTo(0,0)
 }
+// Keep typed answers separate from the existing per-question result codes.
+let fillEntries={},activeBlank=0
+function normalizeFill(value){
+ return String(value).normalize('NFKC').replace(/[\s$。]/g,'').replace(/[′’]/g,"'")
+  .replace(/[−–]/g,'-').replace(/≧/g,'≥').replace(/≦/g,'≤')
+  .replace(/\\(?:left|right|,)/g,'')
+  .replace(/(?:\\delta|delta)/gi,'δ').replace(/(?:\\sigma|sigma)/gi,'σ')
+  .replace(/(?:\\pi|pi)/gi,'π').replace(/(?:a\.?e\.?)/gi,'a.e.')
+  .replace(/lebesgue/gi,'勒贝格').replace(/型集$/,'集')
+}
+function matchesFill(v,answers){
+ const a=normalizeFill(v)
+ return a!==''&&answers.some(x=>normalizeFill(x)===a)
+}
+const fields=()=>Array.from(document.querySelectorAll('.fillInput'))
+function fillStem(r,ans){
+ return r.q.split('#').map((part,i)=>{
+  if(!i)return fmt(part)
+  const v=fillEntries[r.id]?.[i-1]||''
+  const ok=ans==='ok'||matchesFill(v,r.blanks[i-1])
+  const mark=ans?(ok?' good':' bad'):''
+  const label='第 '+i+' 空'
+  const element=ans?'<span class="fillResult'+mark+'">'+(v?escapeText(v):'未填')+icon(ok?'yes':'no')+'</span>':
+   '<input class="fillInput" data-pos="'+(i-1)+'" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+label+'" placeholder="'+(r.blanks.length>1?label:'填写答案')+'">'
+  return element+fmt(part)
+ }).join('')
+}
+function fillPanel(r,ans,correct){
+ if(!ans){
+  const symbols=['=','≠','<','>','≤','≥','∅','⊆','∉','∩','π','δ','σ']
+  return '<div class="fillTools"><div role="group" aria-label="常用符号">'+symbols.map((c,i)=>btn('symbol',escapeText(c),'',false,'data-i="'+i+'"')).join('')+'</div>'+
+   btn('reveal','不会，查看答案并记错','text')+'</div>'
+ }
+ const answer=r.blanks.map((answers,i)=>(r.blanks.length>1?'第 '+(i+1)+' 空　':'')+fmt(answers[0])).join('<br>')
+ return '<div class="note"><h2 class="'+(correct?'':'no')+'">'+icon(correct?'yes':'no')+(correct?'回答正确':'请核对答案')+'</h2><p><b>参考答案　</b>'+answer+'</p><p><b>解析　</b>'+fmt(r.why)+'</p>'+
+  (!correct&&fillEntries[r.id]?.every(s=>s.trim())?btn('equivalent','我的答案等价，计为正确','text equivalent'):'')+'</div>'
+}
+function updateFill(){
+ const submit=$('[data-act=submit]')
+ if(submit)submit.disabled=!fields().every(el=>el.value.trim())
+}
+document.addEventListener('input',e=>{
+ if(e.target.matches('.fillInput'))updateFill()
+})
+document.addEventListener('focusin',e=>{
+ if(e.target.matches('.fillInput'))activeBlank=+e.target.dataset.pos
+})
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||e.isComposing||!e.target.matches('.fillInput'))return
+ e.preventDefault()
+ const missing=fields().find(el=>!el.value.trim())
+ if(missing)missing.focus()
+ else $('[data-act=submit]').click()
+})
+function symbolInput(button){
+ const inputs=fields(),el=inputs[activeBlank]||inputs[0]
+ if(!el)return
+ const token=button.textContent
+ el.focus()
+ if(['=','≠','<','>','≤','≥','∅','⊆','∉'].includes(token)&&(!el.value||/^[=≠<>≤≥∅⊆∉]$/.test(el.value))){
+  el.value=token
+  const next=inputs[activeBlank+1]
+  if(next&&!next.value)next.focus()
+ }else if(el.value.length<el.maxLength)el.setRangeText(token,el.selectionStart,el.selectionEnd,'end')
+ updateFill()
+}
+
+
 function solution(r){
  return r.why.split('@').map(part=>{
   if(r.ref&&part.startsWith('#'))return '<pre><code>'+fmt(part.slice(1))+'</code></pre>'
@@ -118,12 +188,13 @@ function render(){
  $('aside').hidden=!r;a.classList.toggle('empty',!r)
  if(!r){a.innerHTML='<h2>暂无错题</h2><p>答错的题会收在这里，重做答对后自动移出。</p>'+btn('back','返回练习','primary');return}
  const read=mode===1,ans=answerOf(r),multi=r.type==='多选题',correct=ans===r.answer
- let html='<div class="row"><div class="meta"><span class="tag">'+r.type+'</span>'+papers[r.p]+'</div>'+btn('random',icon('random')+'随机一题','text',items.length<2)+'</div>'
- html+='<div class="stem"><b>'+(index+1)+'.</b>'+fmt(r.q)+'</div>'+illustration(r)
+ let html='<div class="row"><div class="meta"><span class="tag">'+r.type+'</span>'+papers[r.p]+(r.blanks?' · '+r.no:'')+'</div>'+btn('random',icon('random')+'随机一题','text',items.length<2)+'</div>'
+ html+='<div class="stem"><b>'+(index+1)+'.</b>'+(r.blanks?fillStem(r,ans):fmt(r.q))+'</div>'+illustration(r)
  if(read){
   if(r.ref)html+='<div class="topic">'+fmt(r.topic)+'<small>《数据库系统概论》第 6 版 · '+r.ref+'</small></div>'
   html+='<details><summary>'+icon('down')+'参考解答</summary>'+solution(r)+'</details>'
  }
+ else if(r.blanks)html+=fillPanel(r,ans,correct)
  else{
  const imgs=course?chartImages[r.fig]:null
  html+='<div class="options '+(imgs?'charts ':'')+(multi?'multiple':'')+'">'+r.options.map((o,i)=>{
@@ -197,8 +268,20 @@ document.addEventListener('click',e=>{
  document.querySelectorAll('.choice').forEach((el,j)=>{const selected=chosen.includes(letters[j]);el.classList.toggle('selected',selected);el.setAttribute('aria-pressed',selected)})
  $('[data-act=submit]').disabled=!chosen
  break}
- case 'submit':
- if(!chosen||answerOf(r))return
+ case 'symbol':symbolInput(b);break
+ case 'submit':case 'reveal':case 'equivalent':
+ if(r.blanks){
+  if(act==='equivalent'){
+   if(answerOf(r)!=='miss')return
+   chosen='ok'
+  }else{
+   if(answerOf(r))return
+   const values=fields().map(el=>el.value.trim())
+   if(values.length!==r.blanks.length||act==='submit'&&values.some(v=>!v))return
+   fillEntries[r.id]=values
+   chosen=act==='submit'&&values.every((v,j)=>matchesFill(v,r.blanks[j]))?'ok':'miss'
+  }
+ }else if(!chosen||answerOf(r))return
  retryId=null;historyMap[r.id]=chosen;if(mode===2)session[r.id]=chosen
  storeState();render()
  if($('.note').getBoundingClientRect().bottom>innerHeight)$('.note').scrollIntoView({block:'center',behavior:'smooth'})
@@ -207,7 +290,7 @@ document.addEventListener('click',e=>{
  go(index,true,true);break
  case 'again':$('dialog p').textContent='将清除当前筛选范围内 '+items.length+' 道题的答题记录和对应错题。';$('dialog').showModal();break
  case 'cancel':$('dialog').close();break
- case 'reset':$('dialog').close();items.forEach(t=>delete historyMap[t.id]);go(0);break
+ case 'reset':$('dialog').close();items.forEach(t=>{delete historyMap[t.id];delete fillEntries[t.id]});go(0);break
  }
 })
 let initial=0

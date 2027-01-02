@@ -274,3 +274,26 @@ details pre{margin:12px 0;padding:14px;background:#242444;color:#f3f1ff;font:500
  [data-theme=dark] :is(nav button,.text):not(:disabled):hover{background:transparent}
  [data-theme=dark] .primary:hover{background:#795fe0}
 }
+
+.fillInput,.fillResult{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;gap:5px;max-width:100%;padding:6px 9px;margin:4px 3px;font-family:inherit;font-size:1rem;line-height:1.6;color:var(--ink);background:#f6f5ff;border:1px solid #c3b9f5;border-radius:8px;text-align:center}
+.fillInput{width:8em;max-width:90%;font-weight:500}
+.fillInput:focus{outline:2px solid var(--purple);outline-offset:1px}
+.fillInput::placeholder{color:var(--muted)}
+.fillResult{font-weight:600;border:0;max-width:94%;overflow-wrap:anywhere}
+.fillResult svg{width:17px;height:17px;flex:none}
+.fillResult.good{color:var(--green);background:#e2f6ef}
+.fillResult.bad{color:var(--red);background:#ffebed}
+.fillTools{border-top:1px solid var(--line);padding-top:18px}
+.fillTools>div{display:flex;flex-wrap:wrap;gap:7px}
+.fillTools button:not(.text){padding:0;width:40px;min-height:39px;font:1.2rem Georgia,serif}
+.fillTools .text,.equivalent{margin-top:12px;font-size:.9rem}
+.equivalent{color:var(--purple)}
+[data-theme=dark] .fillInput{background:#282940;border-color:#63588e}
+[data-theme=dark] .fillResult.good{background:#173b36}
+[data-theme=dark] .fillResult.bad{background:#462730}
+@media(max-width:540px){
+ .fillTools button:not(.text){width:calc((100% - 36px)/7);min-height:38px}
+ .fillTools>div{gap:6px}
+ .fillInput{width:7em}
+ .fillTools{padding-top:14px}
+}

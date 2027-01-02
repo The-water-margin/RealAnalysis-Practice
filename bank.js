@@ -235,3 +235,142 @@ read(10)`
 证明题~设 $mE<\infty$，几乎处处有限的可测函数列 $f_n,g_n$ 分别依测度收敛于 $f,g$。证明 $f_n+g_n$ 依测度收敛于 $f+g$。~对任意 $\delta>0$，和的误差至少为 $\delta$ 时，至少一个加数的误差不小于 $\delta/2$。因此相应集合测度不超过 $m\{|f_n-f|\ge\delta/2\}+m\{|g_n-g|\ge\delta/2\}$，两项均趋零。
 证明题~由 $\frac1{1+x}=(1-x)+(x^2-x^3)+\cdots$（$0<x<1$），证明 $\ln2=1-\frac12+\frac13-\frac14+\cdots$。~在 $[0,1]$ 上各组 $x^{2n}(1-x)$ 非负，和几乎处处为 $1/(1+x)$。逐项积分得 $\int_0^1\frac{dx}{1+x}=\sum_{n\ge0}(\frac1{2n+1}-\frac1{2n+2})$。左边为 $\ln2$，奇数项部分和与相邻偶数项部分和之差趋零，故原级数也收敛到它。
 `
+
+// 填空题追加在旧题之后，原 ID 和学习位置保持不变。# 代表一个可填写的空。
+;(()=>{
+ const same=['=','等于','相等','相等于','等号']
+ const ge=['≥','>=','大于等于','大于或等于','不小于','不少于','\\ge','\\geq']
+ const le=['≤','<=','小于等于','小于或等于','不大于','不超过','\\le','\\leq']
+ const subset=['⊆','⊂','包含于','是其子集','\\subset','\\subseteq']
+ const outside=['∉','不属于','不在','\\notin']
+ const empty=['∅','空集','{}','φ','Φ','Ø','\\emptyset','\\varnothing']
+ const zero=['0','零']
+ const open=['开','开集'],closed=['闭','闭集']
+ const measurable=['可测集','可测','勒贝格可测集','Lebesgue可测集','L可测集']
+ const measurableFn=['可测函数','可测','勒贝格可测函数','Lebesgue可测函数','L可测函数']
+ const ae=['几乎处处收敛','几乎处处','几乎处处收敛于','a.e.','a.e','ae','a.e.收敛','a.e.收敛于','几乎处处趋于','殆收敛']
+ const uncertain=['不一定成立','不一定','未必成立','未必','不总成立','不必成立','不一定对','不成立','否','不能保证']
+ const length=['b−a','b-a','b减a','=b-a']
+ const component=['构成区间','构成','分支区间','连通分支','分支']
+ const gdelta=['Gδ 型集','Gδ','Gδ集','G_delta','Gdelta','Gdelta集','Gdelta型集','G_δ','G_δ集','G_{δ}','G_\\delta','G_{\\delta}','G_\\delta集']
+ const converges='取子列使第 $k$ 项与 $f$ 的误差超过 $2^{-k}$ 的点集测度小于 $2^{-k}$。这些测度之和有限，几乎每一点只落入有限多个例外集，故子列几乎处处收敛到 $f$。'
+ const ends='构成区间是开集内极大的开区间。若某个有限端点也在开集内，就能借它的小邻域延长区间，与极大性矛盾。'
+ const countable='把点列为 $x_1,x_2,\\ldots$，用长度为 $\\varepsilon/2^k$ 的区间覆盖 $x_k$。总长度不超过任意给定的 $\\varepsilon>0$，外测度只能为零。'
+ const abs='绝对连续性保证总长度足够小的互不重叠区间上，函数增量绝对值之和小于 $1$。把整个区间分成有限个足够短的小段，各段变差均不超过 $1$，故总变差有限。'
+ const jordan='记 $V(x)$ 为从 $a$ 到 $x$ 的全变差。对 $y>x$，有 $V(y)-V(x)\\ge |f(y)-f(x)|$，故 $V$ 与 $V-f$ 都单调不减，而 $f=V-(V-f)$。'
+ const byPaper=p=>{
+  let n=0
+  return (...args)=>{
+   const [first,...fields]=args
+   const data=typeof first==='string'?{q:first,blanks:fields.slice(0,-1),why:fields.at(-1)}:first
+   const row={...data,p,no:++n,id:'fill-'+p+'-'+n,type:'填空题',answer:'ok'}
+   bank.push(row)
+   return row
+  }
+ }
+ const s=String.raw
+ let add=byPaper(0)
+ const diff=add(s`设 $X$ 为全集，$A,B\subseteq X$，则 $A\setminus B$ # $A\cap B^c$。`,same,s`两边都由属于 $A$ 且不属于 $B$ 的元素组成，故为同一个集合。`)
+ const closedSet=add(s`设 $E\subseteq\mathbb R^n$，若导集 $E'\subseteq E$，则 $E$ 是 # 集。`,closed,s`闭包 $\overline E=E\cup E'$。当 $E$ 包含自己的全部聚点时，$\overline E=E$，这就是闭集的判别条件。`)
+ const componentRule=add(s`若 $(\alpha,\beta)$ 是直线上开集 $G$ 的一个构成区间，则 $(\alpha,\beta)$ # $G$，且两个端点均 # $G$。`,subset,outside,ends)
+ const infinite=add(s`设 $A$ 是无限集，$a$ 表示可数无限集的基数。填入最准确的关系符号，$|A|$ # $a$。`,ge,s`无限集中可依次取出互异元素，组成可数无限子集，故 $|A|\ge a$。若 $A=\mathbb N$ 就取等号，若 $A=\mathbb R$ 则严格大于。`)
+ const difference=add(s`设 $E_1,E_2$ 为可测集，$mE_2<+\infty$，则 $m(E_1\setminus E_2)$ # $mE_1-mE_2$。`,ge,s`将 $E_1$ 分成差集和交集两部分。由于 $m(E_1\cap E_2)\le mE_2$，从 $mE_1$ 中减去交集测度，结果至少是 $mE_1-mE_2$。`)
+ const level=add(s`设 $f$ 是可测集 $E$ 上的实函数。若对任意实数 $a$，集合 $\{x\in E:f(x)>a\}$ 都是 # ，则称 $f$ 在 $E$ 上可测。`,measurable,s`这是可测函数的上水平集判据。要求对所有实数 $a$ 成立，因为这些射线生成实轴上的 Borel 集族。`)
+ add(s`若 $x_0$ 是 $E\subseteq\mathbb R$ 的内点，则外测度 $m^*E$ # $0$。请填最强的关系。`,['>','大于','严格大于','正','＞'],s`存在 $r>0$ 使 $(x_0-r,x_0+r)\subseteq E$。外测度具有单调性，故 $m^*E\ge 2r>0$。`)
+ const subseq=add(s`可测函数列 $f_n$ 在 $E$ 上依测度收敛于 $f$。由黎斯定理，存在子列 $f_{n_k}$ 在 $E$ 上 # 于 $f$。请填收敛方式。`,ae,converges)
+ add(s`若 $f$ 是 $E$ 上的可测函数，则它的勒贝格积分不一定存在，且 $|f|$ 在 $E$ 上 # $L$ 可积。`,['不一定','未必','不必','不保证','不一定是','未必是'],s`例如 $f(x)=1/x$ 在 $(0,1)$ 上可测，但 $\int_0^1|f|\,dx=+\infty$。可测性不保证绝对值的积分有限。`)
+ const ac=add(s`若 $f$ 在 $[a,b]$ 上绝对连续，则它一定 # 该区间上的有界变差函数。`,['是','为','属于','一定是'],abs)
+
+ add=byPaper(1)
+ const union=add(s`设 $A,B$ 为两个集合，则 $A\cup B$ # $(B\setminus A)\cup A$。`,same,s`把 $B$ 中已经属于 $A$ 的元素去掉，再与 $A$ 合并，这些元素仍由 $A$ 提供，因此并集不变。`)
+ const interior=add(s`设 $E\subseteq\mathbb R^n$，若 $\operatorname{int}E=E$，则 $E$ 是 # 集。`,open,s`内部由所有内点组成。若内部恰好是集合本身，则每一点都有完全落在集合内的邻域，正是开集定义。`)
+ const maximal=add(s`设 $G$ 是直线上的开集。若 $(\alpha,\beta)\subseteq G$ 且 $\alpha,\beta\notin G$，则 $(\alpha,\beta)$ 是 $G$ 的 # 区间。`,component,s`区间已包含在 $G$ 中，向任一侧延长都将包含一个不属于 $G$ 的端点。因此它是 $G$ 内的极大开区间。`)
+ const even=add(s`设 $A$ 为全体偶数的集合，$a$ 为可数无限基数，则 $|A|$ # $a$。`,same,s`映射 $n\mapsto 2n$ 将整数集一一映到偶数集，而整数集可数无限。只考虑正偶数时也可用同一方法。`)
+ const minus=add(s`设 $E_1,E_2$ 为可数集，$E_2\subseteq E_1$，且 $mE_2<+\infty$。则 $m(E_1\setminus E_2)$ # $mE_1-mE_2$。`,same,s`两集合都可测，且 $E_1$ 是 $E_1\setminus E_2$ 和 $E_2$ 的不交并，测度可相加。这里两边也都等于零。`)
+ const band=add(s`若 $f$ 是可测集 $E$ 上的可测函数，则对任意实数 $a<b$，$\{x\in E:a<f(x)<b\}$ 是 # 。`,measurable,s`它是 $\{f>a\}$ 与 $\{f<b\}$ 的交集。两者都可测，可测集对有限交封闭。`)
+ const outer=add(s`若 $E\subseteq\mathbb R$ 是可数集，则 $m^*E$ # $0$。`,same,countable)
+ const notMeasure=add(s`设 $f_n,f$ 在可测集 $E$ 上可测，且 $f_n$ 几乎处处收敛于 $f$。未假定 $mE<\infty$ 时，断言“$f_n$ 依测度收敛于 $f$” # 。`,uncertain,s`令 $E=\mathbb R$，$f_n=\mathbf1_{[n,n+1)}$。每个固定点最终取值为零，但误差超过 $1/2$ 的集合测度始终为 $1$。若 $mE<\infty$ 则结论成立。`)
+ add(s`若 $f$ 是 $E$ 上的非负可测函数，则它在 $E$ 上的勒贝格积分值 # （允许取 $+\infty$）。`,['一定存在','存在','总存在','必存在','必定存在','一定存在但不一定有限','存在但不一定有限'],s`非负函数的积分定义为下方非负简单函数积分的上确界，取值可以是 $+\infty$。存在积分值与积分有限是两个条件。`)
+ add(s`若 $f$ 在 $[a,b]$ 上有界变差，则 $f$ 可表示为两个 # 。请按约当分解定理填写。`,['单调递增函数的差','递增函数的差','单调不减函数的差','不减函数的差','单调函数的差','递减函数的差','单调递减函数的差','单调不增函数的差','单调函数之差','递增函数之差'],jordan)
+
+ add=byPaper(2)
+ add(s`设 $X$ 为全集，$A,B\subseteq X$，则 $A\cap B$ # $A\setminus(A\setminus B)$。`,same,s`从 $A$ 中剔除所有不在 $B$ 中的元素，剩下的正是同时属于 $A,B$ 的元素。`)
+ add(s`设 $E\subseteq\mathbb R^n$，若 $E'=E$，则 $E$ 是 # 集。请写出由此等式定义的集合类型。`,['完全','完全集','完美','完美集'],s`$E'\subseteq E$ 说明 $E$ 闭，$E\subseteq E'$ 表明每一点都是聚点。两者同时成立就称为完全集。`)
+ add(s`若 $(a,b)$ 与 $(c,d)$ 是直线上同一开集的两个不同构成区间，则 $(a,b)\cap(c,d)=$ # 。`,empty,s`若两个区间相交，其并仍是开集内的一个开区间。由两者的极大性只能有两个区间相同，与题设矛盾。`)
+ const cardinal=add(s`若 $A$ 是无限集，$B$ 至多可数，则 $|A\cup B|$ # $|A|$。`,same,s`取 $A$ 的可数无限子集 $C$。$C\cup B$ 与 $C$ 等势，新增的至多可数个元素可以与 $C$ 一起重新编号，$A$ 的其余元素保持不动。`)
+ add(s`若 $E_1,E_2$ 可测，$mE_2=0$，则 $m(E_1\setminus E_2)$ # $mE_1$。`,same,s`交集 $E_1\cap E_2$ 是零测集。把这一部分从 $E_1$ 中去掉不改变测度。`)
+ add(s`设 $f$ 是可测集 $E$ 上的有限实函数。若对任意实数 $a<b$，$\{x\in E:a<f(x)\le b\}$ 均可测，则 $f$ 是 $E$ 上的 # 。`,measurableFn,s`固定 $a$，把 $\{f>a\}$ 写成可数并 $\bigcup_{n=1}^\infty\{a<f\le a+n\}$。由于 $f$ 有限，此并集没有漏掉任何符合条件的点。`)
+ add(s`若 $E\subseteq\mathbb R$ 的每个点都是孤立点，则 $m^*E$ # $0$。`,same,s`为每个点取一个只含该点的有理端点开区间。不同的点对应不同区间，而这样的区间至多可数，所以 $E$ 至多可数，外测度为零。`)
+ add(s`可测函数列 $f_n$ 在 $E$ 上依测度收敛于 $f$。断言“整个序列几乎处处收敛于 $f$” # 。`,uncertain,s`把 $[0,1)$ 依次等分为 $2,4,8,\ldots$ 段，每层从左到右列出各半开小段的特征函数。支集测度趋零，故依测度趋零，但每个点在每层恰好取一次 $1$，并不收敛。`)
+ add(s`设 $f$ 在 $E$ 上可测。$f$ 在 $E$ 上 $L$ 可积的充要条件是 $|f|$ 在 $E$ 上 # 。`,['勒贝格可积','L可积','可积','Lebesgue可积','积分有限','L积分有限','勒贝格积分有限','绝对可积'],s`$|f|=f^++f^-$。绝对值的积分有限等价于正部和负部的积分都有限，即 $f$ 勒贝格可积。`)
+ add(s`若 $f$ 在 $[a,b]$ 上有界变差或绝对连续，则其导数在该区间 # 。请填写一般能保证的存在性结论。`,['几乎处处存在','几乎处处存在且有限','几乎处处有限存在','a.e.存在','a.e存在','几乎处处存在且可积','几乎处处存在且勒贝格可积'],s`绝对连续函数有界变差，有界变差函数可分解为两个单调函数之差。单调函数几乎处处可导，去掉两者不可导的零测集后即可对差求导。`)
+
+ add=byPaper(3)
+ add(diff)
+ add(union)
+ add(closedSet)
+ const allInterior=add(s`若 $E\subseteq\mathbb R^n$ 中的每一点都是它的内点，则 $E$ 是 # 集。`,open,interior.why)
+ add(s`若 $(\alpha,\beta)$ 是直线上开集 $G$ 的一个构成区间，则 $(\alpha,\beta)\subseteq G$ 且 $\alpha,\beta$ 均 # $G$。`,outside,ends)
+ add(s`设 $E$ 是直线上的开集，$(a,b)\subseteq E$ 且 $a,b\notin E$，则 $(a,b)$ 是 $E$ 的 # 区间。`,component,maximal.why)
+ add(infinite)
+ add(even)
+ add(difference)
+ add(s`设 $A,B$ 是可测集，填入普遍成立的关系符号，$m(A\cup B)$ # $mA+mB$。`,le,s`由测度的次可加性可得此式。也可将并集拆为 $A$ 与 $B\setminus A$ 的不交并，再用 $m(B\setminus A)\le mB$。`)
+ add(level)
+ add(band)
+ add(outer)
+ add(s`设 $P\subseteq[0,1]$ 为标准三分康托集，则 $mP$ # $0$。`,same,s`第 $n$ 步剩下 $2^n$ 个长为 $3^{-n}$ 的区间，总长度为 $(2/3)^n$。康托集包含在每一步剩下的集合中，测度只能为零。`)
+ add(subseq)
+ add(s`设 $mE<\infty$，可测函数列 $f_n$ 在 $E$ 上几乎处处收敛于实函数 $f$。由勒贝格定理，$f_n$ 在 $E$ 上 # 收敛于 $f$。`,['依测度','依测度收敛','按测度','按测度收敛','测度','测度收敛'],s`对每个 $\varepsilon>0$，误差超过 $\varepsilon$ 的集合的特征函数几乎处处趋零，且由可积函数 $\mathbf1_E$ 控制。其积分趋零，即误差集合的测度趋零。`)
+ add(s`设 $f$ 在 $[a,b]$ 上黎曼可积，则它也勒贝格可积，且这两种积分的积分值 # 。`,same,s`勒贝格积分被每个分划的达布下和与上和夹住。黎曼可积时下积分与上积分相同，因而两种积分值相同。`)
+ add(s`设 $f,g$ 在 $[a,b]$ 上均勒贝格可积且几乎处处相等，则它们的勒贝格积分值 # 。`,same,s`两函数的差几乎处处为零，因此 $\int_a^b|f-g|\,dx=0$。两者积分之差的绝对值不超过这个积分。`)
+ add(ac)
+ add(s`若 $f$ 在 $[a,b]$ 上有界变差，则它可表示为两个单调函数的 # 。`,['和或差','差','和','和或两个单调函数的差','和或是差','和或者差','差或和'],jordan+'也可以将第二项取负，改写为一个递增函数与一个递减函数之和。')
+
+ add=byPaper(4)
+ add(union)
+ add(s`设 $E\subseteq\mathbb R^n$，$E^\circ$ 表示 $E$ 的内部。若 $E^\circ=E$，则 $E$ 是 # 。`,['开集','开'],interior.why)
+ add(s`设 $G$ 是直线上的开集，$(a,b)\subseteq G$ 且 $a,b\notin G$，则 $(a,b)$ 是 $G$ 的 # 。`,component,maximal.why)
+ add(s`设 $A=\{2n:n\in\mathbb N\}$，$a$ 为自然数集的基数，则 $|A|$ # $a$。`,same,s`映射 $n\mapsto 2n$ 将自然数集一一映到 $A$，故二者等势。`)
+ add(s`设 $A,B$ 为可测集，$B\subseteq A$ 且 $mB<+\infty$，则 $mA-mB$ # $m(A\setminus B)$。`,same,s`$A$ 是 $A\setminus B$ 与 $B$ 的不交并。由可加性得到 $mA=m(A\setminus B)+mB$，且 $mB$ 有限，可移到左边。`)
+ add(band)
+ add(s`若 $E\subseteq\mathbb R$ 是可数集，则 $mE$ # $0$。`,same,countable+'外测度为零的集合可测且测度为零。')
+ add(notMeasure)
+
+ add=byPaper(5)
+ add(s`设 $E'$ 为导集，$E^\circ$ 为内部。若 $E$ # $E'$，称 $E$ 为自密集。若 $E$ # $E^\circ$，称 $E$ 为开集。若 $E'\subseteq E$，则 $E$ 是 # 。$\overline E=E\cup E'$ 称为 $E$ 的 # 。`,subset,same.concat(subset),closed,['闭包','闭包集','闭包集合'],s`自密集的每一点都是聚点。开集满足 $E=E^\circ$，由于内部总在集合中，写 $E\subseteq E^\circ$ 也足够。含有自身所有聚点的集合是闭集，把原集合和聚点合并即得闭包。`)
+ add(s`若 $G_i$ 为开集，$F_i$ 为闭集，则 $G=\bigcap_{i=1}^{\infty}G_i$ 称为 # ，而 $F=\bigcup_{i=1}^{\infty}F_i$ 称为 # 。`,gdelta,['Fσ 型集','Fσ','Fσ集','F_sigma','Fsigma','Fsigma集','Fsigma型集','F_σ','F_σ集','F_{σ}','F_\\sigma','F_{\\sigma}','F_\\sigma集'],s`开集的可数交称为 $G_\delta$ 集，闭集的可数并称为 $F_\sigma$ 集。由德摩根律，这两类集合通过取补集相互转换。`)
+ add(s`补全 Fatou 引理。设 $f_n$ 为可测集 $E\subseteq\mathbb R^q$ 上的非负可测函数，则 $\int_E\liminf_{n\to\infty}f_n\,dx$ # $\liminf_{n\to\infty}\int_E f_n\,dx$。`,le,s`令 $g_k=\inf_{n\ge k}f_n$，则 $g_k$ 单调增加到 $\liminf f_n$，且 $\int_E g_k\le\inf_{n\ge k}\int_E f_n$。由单调收敛定理令 $k\to\infty$ 即得。`)
+ add(s`对有限实函数 $f$，取 $[a,b]$ 的所有分划 $a=x_0<\cdots<x_n=b$。若各分划的 $\sum_{i=1}^n |f(x_i)-f(x_{i-1})|$ 构成有界数集，则称 $f$ 是 # ，该数集的上确界称为 # ，记作 # 。`,['有界变差函数','有界变差','变差有界函数','BV函数','BV'],['全变差','总变差','变差','全变差值'],['$V_a^b(f)$','Va^b(f)','V_a^b(f)','Vab(f)','V^b_a(f)','V_a^bf','V^b_af','V(f,[a,b])','V(f;[a,b])','Var(f,[a,b])','Var_[a,b](f)','V[a,b](f)','V_[a,b](f)','V_a^b(f(x))'],s`每个分划对应一次增量绝对值的累加。对所有分划取上确界就是全变差 $V_a^b(f)$。它有限，正是函数有界变差的定义。`)
+
+ add=byPaper(6)
+ add(s`设 $A_n=[1/n,2]$，$n=1,2,\ldots$。按集合列的上下极限定义，$\lim_{n\to\infty} A_n=$ # 。`,['$(0,2]$','(0,2]','0<x≤2','0<x<=2',']0,2]','{x:0<x≤2}','{x|0<x≤2}'],s`集合列递增，极限等于并集。每个 $0<x\le 2$ 在 $n$ 充分大时都属于 $A_n$，而 $0$ 从未属于任何一项。原参考答案写作 $[0,2]$，按集合列极限定义左端应开。`)
+ add(s`设 $a<b$。为说明 $(a,b)$ 与 $\mathbb R$ 等势，补全一一映射 $\varphi(x)=\tan\!\Big[\frac{\pi}{b-a}(x-a)-$ # $\Big]$，其中 $x\in(a,b)$。取使正切的自变量落在 $(-\pi/2,\pi/2)$ 内的常数。`,['$\\pi/2$','π/2','pi/2','0.5π','π÷2','\\pi/2','\\frac{\\pi}{2}','\\frac\\pi2','π/2弧度'],s`先把 $(a,b)$ 线性映到 $(0,\pi)$，再整体左移 $\pi/2$。正切函数在 $(-\pi/2,\pi/2)$ 上严格递增，值域恰好是整个实轴。`)
+ add(s`设 $E$ 是平面上函数 $f(x)=\cos(1/x)$（$x\ne0$）、$f(0)=0$ 的图像。补全导集与内部，$E'=E\cup(\{0\}\times$ # $)$，$E^\circ=$ # 。`,['$[-1,1]$','[-1,1]','[-1,+1]','-1≤y≤1','-1<=y<=1','|y|≤1','|y|<=1'],empty,s`当 $x\ne0$ 时图像连续，各图像点都是聚点。在 $x=0$ 附近，余弦值会反复遍历 $[-1,1]$，故还要加入竖线段 $\{0\}\times[-1,1]$。图像不包含任何开圆盘，内部为空。`)
+ add(closedSet)
+ add(componentRule)
+ const irrational=add(s`若 $E$ 是闭区间 $[a,b]$ 内全体无理数组成的集合，则 $mE=$ # 。`,length,s`从 $[a,b]$ 中去掉可数的有理数集，去掉部分的测度为零，原区间的测度 $b-a$ 不变。`)
+ add(s`若 $m\{x\in E:f_n(x)\not\to f(x)\}=0$，则称 $f_n$ 在 $E$ 上 # 于 $f$。`,ae,s`不收敛到指定极限的例外点构成零测集，即去掉一个零测集后逐点收敛。这正是几乎处处收敛。`)
+ add(s`设 $E\subseteq\mathbb R^n$。若对每个 $\delta>0$ 都有 $(B(x_0,\delta)\setminus\{x_0\})\cap E$ # $\varnothing$，则称 $x_0$ 为 $E$ 的聚点。`,['≠','!=','不等于','不等','非空','不为空','\\neq','\\ne','<>'],s`聚点的每个去心邻域都要含有 $E$ 中的点。原参考答案印成等于空集，与定义相反。这里应填 $\ne$，而且不要求 $x_0$ 本身属于 $E$。`)
+ add(s`设 $f_n,f$ 在 $E$ 上可测且几乎处处有限。若对任意 $\sigma>0$ 都有 $\lim_{n\to\infty}m\{x\in E:|f_n(x)-f(x)|\ge\sigma\}=$ # ，则称 $f_n$ 在 $E$ 上依测度收敛于 $f$。`,zero,s`依测度收敛要求对每个固定的正误差阈值，超出该阈值的点集的测度趋于零。把 $\ge\sigma$ 换成 $>\sigma$ 也给出等价定义。`)
+ add(subseq)
+
+ add=byPaper(7)
+ add(cardinal)
+ add(allInterior)
+ add(s`设 $E\subseteq\mathbb R^n$，用导集 $E'$ 或闭包 $\overline E$ 表示，$E$ 为闭集的充要条件是 # 。`,["$E'\\subseteq E$","E'⊆E","E'⊂E","E'\\subseteq E","E'\\subset E","E'包含于E","E包含它的所有聚点","E包含所有聚点","E包含自己的全部聚点","E=闭包E","E=E的闭包","E=Ē","Ē=E","E=cl(E)","cl(E)=E","E=\\overline E","\\overline E=E","E=\\bar E","\\bar E=E","E⊇E'","E⊃E'"],s`由闭包公式 $\overline E=E\cup E'$，可知 $E'\subseteq E$ 等价于 $\overline E=E$。两种写法都正确。`)
+ add(s`可列个开集的交集按定义称为 # 。`,gdelta,s`可数个开集的交属于 $G_\delta$ 类，不一定是开集。例如 $\bigcap_{n\ge1}(-1/n,1/n)=\{0\}$。`)
+
+ add=byPaper(8)
+ add(s`设 $E_1,E_2$ 为可测集，$E_2\subseteq E_1$ 且 $mE_2<+\infty$。则 $m(E_1\setminus E_2)$ # $mE_1-mE_2$。`,same,s`$E_1$ 可分解为 $E_1\setminus E_2$ 与 $E_2$ 的不交并。因 $mE_2$ 有限，从等式两端减去它不会出现无穷减无穷。`)
+ add(outer)
+ add(s`设 $E\subseteq\mathbb R$。对任意 $T\subseteq\mathbb R$ 都有 $m^*T=m^*(T\cap E)+m^*($ # $)$，则称 $E$ 为勒贝格可测集。请填入 $T$ 被 $E$ 分割后的另一部分。`,['$T\\setminus E$','T\\E','T-E','T∖E','T\\setminus E','T∩E^c','T∩Ec','T∩Eᶜ','T\\cap E^c','E^c∩T','Ec∩T','T∩E的补集','T-(T∩E)'],s`分割得到 $T\cap E$ 和 $T\cap E^c=T\setminus E$。两部分外测度之和对任意测试集 $T$ 都恰好等于 $m^*T$，就是卡拉泰奥多里可测性判据。`)
+ add(irrational)
+
+ add=byPaper(9)
+ const equalAE=['几乎处处相等','几乎处处等于','几乎处处','a.e.相等','a.e.等于','a.e.=','=a.e.','a.e.','~','∼','等价','f=g a.e.','f(x)=g(x) a.e.','f=g几乎处处','f(x)=g(x)几乎处处','f与g几乎处处相等','f和g几乎处处相等','f(x)与g(x)几乎处处相等']
+ add(s`若 $f_k$ 在 $E$ 上同时依测度收敛于 $f$ 与 $g$，则 $f$ 与 $g$ # 。请说明相等的范围。`,equalAE,s`若 $|f-g|>\varepsilon$，则 $|f-f_k|$ 与 $|f_k-g|$ 至少有一个超过 $\varepsilon/2$。两个例外集的测度都趋于零，再取 $\varepsilon=1/n$ 并作可数并，得 $m\{f\ne g\}=0$。`)
+ add(s`设 $f,g$ 定义在可测集 $E\subseteq\mathbb R^n$ 上，$f$ 可测。若 $f$ 与 $g$ # （允许在零测集上不同），则 $g$ 也可测。`,equalAE,s`对任意实数 $a$，两个上水平集 $\{f>a\}$ 和 $\{g>a\}$ 仅在零测集内可能不同。勒贝格零测集的任意子集都可测，所以后一集合也可测。`)
+ add(s`设 $f$ 是可测集 $E\subseteq\mathbb R^n$ 上的实值可测函数。对任意 $\delta>0$，存在闭集 $F\subseteq E$，使 $m(E\setminus F)<\delta$，且 $f$ 在 $F$ 上 # 。`,['连续','连续函数','是连续函数','为连续函数','相对连续','处处连续'],s`这是鲁津定理。去掉测度任意小的一部分后，限制函数 $f|_F$ 关于 $F$ 的相对拓扑连续。这里控制的是被去掉的 $E\setminus F$。`)
+ add(s`设 $f$ 是 $\mathbb R^n$ 上的实值可测函数，$T:\mathbb R^n\to\mathbb R^n$ 是非奇异线性变换，则 $f(T(x))$ 是 $\mathbb R^n$ 上的 # 。`,measurableFn,s`可逆线性变换及其逆变换都连续并将零测集映为零测集，所以可测集的原像仍可测。复合函数的上水平集正是 $T^{-1}(\{f>a\})$。`)
+})()
