@@ -18,15 +18,13 @@ const realExam=(()=>{
   [2,'可测集与 Borel 集','0-13 1-13 3-25 3-26 4-10 5-4 8-2','','2-2'],
   [2,'Steinhaus 定理','','','9-3'],
   [3,'可测函数的定义和判断','0-14 1-14 2-4 2-14 3-27 3-28 4-11 5-3 9-1','0-6 1-6 2-6 3-11 3-12 4-6 9-2','1-8 3-16 9-1'],
-  [3,'特征函数与简单函数','0-4 0-8 2-8 3-6 3-15 3-16 4-1','','2-8'],
+  [3,'特征函数与简单函数','0-4 0-8 2-8 3-6 3-15 4-1','','2-8'],
   [3,'简单函数逼近定理','','','0-2 3-3'],
   [3,'可测函数列的收敛及相互关系','1-8 3-5 4-6 9-2','0-8 1-8 2-8 3-15 3-16 4-8 6-7 6-9 6-10 9-1','4-1 9-2 10-5 10-9'],
   [3,'可测函数与连续函数','','9-3','0-8 1-2 2-3 3-4 3-15 4-2 4-7 5-1 5-2 10-6'],
   [4,'Lebesgue 积分的定义和性质','0-5 0-9 0-15 1-5 1-9 1-15 2-5 2-9 2-15 3-7 3-8 3-17 3-29 3-30 4-7','0-9 1-9 2-9 3-18','0-4 0-9 1-4 1-9 2-4 3-7 3-8 3-17 3-18 4-4 6-4 6-5'],
   [4,'三大收敛定理','','5-3','0-5 0-10 1-5 1-10 1-11 2-5 3-9 3-10 3-19 4-5 5-3 6-6 10-7 10-8 10-10'],
   [4,'可积函数与连续函数、L¹ 收敛','','','2-9 2-10 3-20 4-8 4-9'],
-  [4,'Lebesgue 积分与 Riemann 积分','','3-17',''],
-  [4,'Tonelli 与 Fubini 定理的应用','','',''],
  ]
  const quizTopics=new Map(),readTopics=new Map()
  for(const [chapter,name,quiz,fill,read] of topics){
@@ -39,6 +37,8 @@ const realExam=(()=>{
    }
   }
  }
+ // This proof only needs dominated convergence. Keep the original solution in the archive.
+ readTopics.set('5-3',{...readTopics.get('5-3'),why:String.raw`记被积函数为 $f_n$。各 $f_n$ 连续，因而可测。由 $2nx\le 1+n^2x^2$ 得 $|f_n(x)|\le e\,nx/(1+n^2x^2)\le e/2$，且常数 $e/2$ 在 $[0,1]$ 上可积。对固定的 $x>0$，有 $e\,nx/(1+n^2x^2)$ 趋于 $0$，而 $f_n(0)=0$。由控制收敛定理，积分的极限为 $0$。`})
  const select=(rows,map)=>rows.filter(r=>map.has(r.id)).map(r=>({...r,...map.get(r.id)}))
  // Older versions stored the position within the selected paper and question type.
  function resumeId(saved){
